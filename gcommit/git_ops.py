@@ -3,7 +3,6 @@
 import subprocess
 import sys
 from dataclasses import dataclass
-from typing import List
 
 import typer
 
@@ -12,7 +11,7 @@ import typer
 class GitChanges:
     """Git changes information"""
 
-    staged_files: List[str]
+    staged_files: list[str]
     diff: str
     branch: str
 
@@ -27,7 +26,7 @@ def check_git_repo() -> bool:
         return False
 
 
-def get_staged_files() -> List[str]:
+def get_staged_files() -> list[str]:
     """Get list of staged files"""
     try:
         result = subprocess.run(['git', 'diff', '--cached', '--name-only'], capture_output=True, text=True, check=True)

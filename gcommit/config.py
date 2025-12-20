@@ -4,7 +4,6 @@ import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 import typer
 import yaml
@@ -15,16 +14,16 @@ class Config:
     """Application configuration"""
 
     openai_api_key: str
-    base_url: str = None
+    base_url: str | None = None
     model: str = 'gpt-4o-mini'
     temperature: float = 0.3
     max_tokens: int = 500
     language: str = 'english'
     commit_format: str = 'conventional'
-    custom_template: Optional[str] = None
+    custom_template: str | None = None
 
 
-def find_local_config() -> Optional[Path]:
+def find_local_config() -> Path | None:
     """Find .gcommit.yaml in current dir or up to git repo root"""
     current = Path.cwd()
     for parent in [current] + list(current.parents):
@@ -57,10 +56,10 @@ commit:
 
 
 def load_config(
-    config_path: Optional[str] = None,
-    model: Optional[str] = None,
-    language: Optional[str] = None,
-    commit_format: Optional[str] = None,
+    config_path: str | None = None,
+    model: str | None = None,
+    language: str | None = None,
+    commit_format: str | None = None,
 ) -> Config:
     """Load configuration with priority: CLI > ENV > Local > XDG Home > Defaults"""
     if config_path:
