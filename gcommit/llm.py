@@ -1,13 +1,13 @@
 """LLM integration module"""
 
+import sys
 import time
 from pathlib import Path
-from typing import List, Optional
 
 import typer
 from openai import OpenAI
 
-from gcommit.config import Config, load_config
+from gcommit.config import Config
 
 
 def load_prompt(format_name: str) -> str:
@@ -20,7 +20,7 @@ def load_prompt(format_name: str) -> str:
 
 
 def build_prompt(
-    staged_files: List[str], diff: str, branch_name: str, config: Config, user_hint: Optional[str] = None
+    staged_files: list[str], diff: str, branch_name: str, config: Config, user_hint: str | None = None
 ) -> str:
     """Build prompt for LLM"""
     files_list = ', '.join(staged_files)
@@ -29,7 +29,7 @@ def build_prompt(
             instructions = load_prompt('custom').format(template=config.custom_template)
         else:
             typer.secho("Error: custom_template not configured for 'custom' format", fg=typer.colors.RED)
-            exit(1)
+            sys.exit(1)
     else:
         instructions = load_prompt(config.commit_format)
     base_template = load_prompt('base')
@@ -64,11 +64,11 @@ def clean_markdown_code_blocks(text: str) -> str:
 
 
 def generate_commit_message(
-    staged_files: List[str],
+    staged_files: list[str],
     diff: str,
     branch_name: str,
     config: Config,
-    user_hint: Optional[str] = None,
+    user_hint: str | None = None,
     verbose: bool = False,
 ) -> str:
     """Generate commit message using OpenAI API"""
@@ -101,4 +101,4 @@ def generate_commit_message(
         return clean_markdown_code_blocks(message)
     except Exception as e:
         typer.secho(f'Error calling OpenAI API: {e}', fg=typer.colors.RED)
-        exit(1)
+        sys.exit(1)

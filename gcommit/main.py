@@ -6,12 +6,12 @@ import os
 import subprocess
 import sys
 import tempfile
-from typing import Optional
 
 import typer
 
+from gcommit.config import load_config
 from gcommit.git_ops import get_git_changes, make_commit
-from gcommit.llm import generate_commit_message, load_config
+from gcommit.llm import generate_commit_message
 
 
 app = typer.Typer(help='AI-powered git commit message generator')
@@ -22,7 +22,7 @@ def cli():
     app()
 
 
-def get_editor() -> str:
+def _get_editor() -> str:
     """Find editor using git's priority order"""
     if git_editor := os.getenv('GIT_EDITOR'):
         return git_editor
@@ -39,9 +39,9 @@ def get_editor() -> str:
     return 'vim'
 
 
-def edit_in_editor(message: str) -> Optional[str]:
+def _edit_in_editor(message: str) -> str | None:
     """Open editor to edit commit message"""
-    editor = get_editor()
+    editor = _get_editor()
 
     with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', suffix='.txt', delete=False) as f:
         f.write(message)
@@ -58,20 +58,21 @@ def edit_in_editor(message: str) -> Optional[str]:
             pass
 
 
-def interactive_confirm(message: str) -> tuple[Optional[str], bool]:
+def _interactive_confirm(message: str) -> tuple[str | None, bool]:
     """
     Ask user to confirm or edit commit message
+
     Returns:
-        tuple: (message or None, is_cancelled_by_user)
+        Tuple of (final_message, is_cancelled). If cancelled, first element is None.
     """
     choice = input('\n[y]es / [n]o / [e]dit: ').strip().lower()
-    if choice in ['y', 'yes']:
+    if choice in ('y', 'yes'):
         return message, False
-    if choice in ['n', 'no']:
+    if choice in ('n', 'no'):
         return None, True
-    if choice in ['e', 'edit']:
+    if choice in ('e', 'edit'):
         typer.echo('Opening editor...')
-        edited = edit_in_editor(message)
+        edited = _edit_in_editor(message)
         if edited:
             return edited, False
     return None, True
@@ -80,12 +81,12 @@ def interactive_confirm(message: str) -> tuple[Optional[str], bool]:
 @app.command()
 def main(
     auto: bool = typer.Option(False, '--auto', help='Auto-commit without confirmation'),
-    commit_format: Optional[str] = typer.Option(None, '--format', help='Commit format (conventional or simple)'),
-    config_file: Optional[str] = typer.Option(None, '--config', help='Path to config file'),
+    commit_format: str | None = typer.Option(None, '--format', help='Commit format (conventional or simple)'),
+    config_file: str | None = typer.Option(None, '--config', help='Path to config file'),
     edit: bool = typer.Option(False, '--edit', help='Open editor to edit generated message'),
-    language: Optional[str] = typer.Option(None, '--language', help='Commit message language (e.g., english, russian)'),
-    message: Optional[str] = typer.Option(None, '-m', '--message', help='User hint for commit message'),
-    model: Optional[str] = typer.Option(None, '--model', help='LLM model to use (e.g., gpt-4o-mini)'),
+    language: str | None = typer.Option(None, '--language', help='Commit message language (e.g., english, russian)'),
+    message: str | None = typer.Option(None, '-m', '--message', help='User hint for commit message'),
+    model: str | None = typer.Option(None, '--model', help='LLM model to use (e.g., gpt-4o-mini)'),
     verbose: bool = typer.Option(False, '--verbose', help='Show detailed information'),
 ):
     """Generate and commit with AI-generated message"""
@@ -115,17 +116,17 @@ def main(
         sys.exit(1)
     typer.echo(f'\nProposed commit message:\n{generated_message}\n')
 
-    final_message: Optional[str] = None
+    final_message: str | None = None
     if auto:
         final_message = generated_message
     elif edit:
-        edited_message = edit_in_editor(generated_message)
+        edited_message = _edit_in_editor(generated_message)
         if not edited_message:
             typer.secho('Commit cancelled (empty message).', fg=typer.colors.RED)
             sys.exit(1)
         final_message = edited_message
     else:
-        final_message, is_user_cancelled = interactive_confirm(generated_message)
+        final_message, is_user_cancelled = _interactive_confirm(generated_message)
         if not final_message:
             if is_user_cancelled:
                 typer.secho('Commit cancelled.', fg=typer.colors.RED)
