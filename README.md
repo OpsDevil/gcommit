@@ -214,7 +214,15 @@ git log -1 --pretty=format:"%B"  # Review last commit message
 git push            # Push when satisfied
 ```
 
-### 5. Works with OpenAI-compatible APIs
+### 5. Use as git subcommand
+`gcommit` registers as `git-ai-commit`, so you can call it directly as a git subcommand:
+```bash
+git ai-commit
+git ai-commit --auto
+git ai-commit --format simple
+```
+
+### 6. Works with OpenAI-compatible APIs
 ```yaml
 llm:
   base_url: https://your-llm-proxy.com/v1
@@ -277,6 +285,25 @@ Found a bug? Have a feature request? PRs and issues welcome!
 3. Make your changes
 4. Use `gcommit` to commit 😉
 5. Push and open a PR
+
+## 🛠️ Development Setup
+
+```bash
+# Install uv (via Homebrew)
+brew install uv
+
+# Clone and setup
+git clone https://github.com/OpsDevil/gcommit.git
+cd gcommit
+uv sync
+
+# Run locally
+uv run gcommit --help
+
+# Or activate venv
+source .venv/bin/activate
+gcommit --help
+```
 
 ## 📝 License
 
