@@ -230,13 +230,24 @@ llm:
   model: gpt-4o-mini
 ```
 
-## 🆚 Why Not Just Use Git Copilot / GitHub Copilot?
+## 🆚 Why Not Just Use AI-Powered IDEs?
 
-- **Works everywhere**: Terminal, SSH sessions, any Git hosting
-- **Highly customizable**: Your format, your language, your rules
-- **Privacy control**: Use your own API keys or self-hosted LLMs
-- **Lightweight**: No IDE required, works in pure terminal
-- **OpenAI-compatible**: Works with any OpenAI-compatible API
+Modern IDEs like Cursor, Windsurf, and Zed have built-in AI commit features. So why `gcommit`?
+
+| Feature | gcommit | AI IDEs (Cursor, etc.) | CLI tools (Aider) |
+|---------|---------|------------------------|-------------------|
+| Works over SSH | ✅ | ❌ | ✅ |
+| No IDE dependency | ✅ | ❌ | ✅ |
+| Custom commit formats | ✅ Full control | ⚠️ Limited | ⚠️ Limited |
+| Any language output | ✅ | ⚠️ Mostly English | ⚠️ |
+| Self-hosted LLMs | ✅ | ⚠️ Some | ✅ |
+| Focused on commits | ✅ | ❌ General-purpose | ❌ General-purpose |
+
+**TL;DR:**
+- **Server work?** → `gcommit` (no GUI needed)
+- **Custom team standards?** → `gcommit` (full template control)
+- **Already in IDE?** → Use IDE feature, it's fine
+- **Privacy-first?** → `gcommit` with local Ollama/vLLM
 
 ## 🤔 FAQ
 
