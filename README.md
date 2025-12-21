@@ -15,6 +15,8 @@
 - 🔧 **Works with any Git workflow** - Local, GitHub, GitLab, Bitbucket, you name it
 - 🤖 **Smart context aware** - Analyzes your actual code changes, not just file names
 - 💰 **Cheap to run** - Uses efficient models like `gpt-4o-mini` (pennies per month)
+- 🩺 **Built-in diagnostics** - `gcommit doctor` checks your setup
+- 🐚 **Shell completion** - Tab-completion for bash, zsh, fish
 
 ## 🎬 Quick Start
 
@@ -184,6 +186,24 @@ gcommit --model gpt-4o    # Use more powerful model for complex changes
 gcommit --config /path/to/config.yaml  # Use specific config file
 ```
 
+### Check Setup
+
+```bash
+gcommit doctor            # Verify config, API key, connectivity
+```
+
+### Shell Completion
+
+```bash
+gcommit completion --install  # Install for current shell (bash/zsh/fish)
+```
+
+### Version
+
+```bash
+gcommit --version         # Show version
+```
+
 ## 🔥 Pro Tips
 
 ### 1. Create an alias
@@ -312,6 +332,9 @@ uv sync
 
 # Run locally
 uv run gcommit --help
+
+# Run tests
+uv run pytest
 
 # Or activate venv
 source .venv/bin/activate

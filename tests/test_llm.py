@@ -1,9 +1,11 @@
 """Tests for LLM module"""
 
+from unittest.mock import MagicMock, patch
+
 import pytest
 
 from gcommit.config import Config
-from gcommit.llm import build_prompt, clean_markdown_code_blocks, load_prompt
+from gcommit.llm import build_prompt, clean_markdown_code_blocks, generate_commit_message, load_prompt
 
 
 class TestLoadPrompt:
@@ -121,3 +123,131 @@ class TestCleanMarkdownCodeBlocks:
         text = '  \n  feat: add feature  \n  '
         result = clean_markdown_code_blocks(text)
         assert result == 'feat: add feature'
+
+
+class TestGenerateCommitMessage:
+    """Test generate_commit_message function"""
+
+    def test_success(self):
+        config = Config(
+            openai_api_key='test-key',
+            model='gpt-4o-mini',
+            temperature=0.3,
+            max_tokens=500,
+        )
+
+        with patch('gcommit.llm.OpenAI') as mock_openai:
+            mock_client = MagicMock()
+            mock_response = MagicMock()
+            mock_response.choices = [MagicMock()]
+            mock_response.choices[0].message.content = 'feat: add new feature'
+            mock_response.usage = MagicMock(total_tokens=100, prompt_tokens=80, completion_tokens=20)
+            mock_client.chat.completions.create.return_value = mock_response
+            mock_openai.return_value = mock_client
+
+            result = generate_commit_message(
+                staged_files=['file.py'],
+                diff='diff content',
+                branch_name='main',
+                config=config,
+            )
+
+            assert result == 'feat: add new feature'
+            mock_client.chat.completions.create.assert_called_once()
+
+    def test_success_verbose(self, capsys):
+        config = Config(
+            openai_api_key='test-key',
+            model='gpt-4o-mini',
+            temperature=0.3,
+            max_tokens=500,
+        )
+
+        with patch('gcommit.llm.OpenAI') as mock_openai:
+            mock_client = MagicMock()
+            mock_response = MagicMock()
+            mock_response.choices = [MagicMock()]
+            mock_response.choices[0].message.content = 'feat: add new feature'
+            mock_response.usage = MagicMock(total_tokens=100, prompt_tokens=80, completion_tokens=20)
+            mock_client.chat.completions.create.return_value = mock_response
+            mock_openai.return_value = mock_client
+
+            result = generate_commit_message(
+                staged_files=['file.py'],
+                diff='diff content',
+                branch_name='main',
+                config=config,
+                verbose=True,
+            )
+
+            assert result == 'feat: add new feature'
+            captured = capsys.readouterr()
+            assert '[DEBUG]' in captured.out
+            assert 'Tokens' in captured.out
+
+    def test_api_error_exits(self):
+        config = Config(
+            openai_api_key='test-key',
+            model='gpt-4o-mini',
+        )
+
+        with patch('gcommit.llm.OpenAI') as mock_openai:
+            mock_openai.return_value.chat.completions.create.side_effect = Exception('API Error')
+
+            with pytest.raises(SystemExit) as exc_info:
+                generate_commit_message(
+                    staged_files=['file.py'],
+                    diff='diff content',
+                    branch_name='main',
+                    config=config,
+                )
+            assert exc_info.value.code == 1
+
+    def test_removes_markdown_code_blocks(self):
+        config = Config(
+            openai_api_key='test-key',
+            model='gpt-4o-mini',
+        )
+
+        with patch('gcommit.llm.OpenAI') as mock_openai:
+            mock_client = MagicMock()
+            mock_response = MagicMock()
+            mock_response.choices = [MagicMock()]
+            mock_response.choices[0].message.content = '```\nfeat: add feature\n```'
+            mock_response.usage = MagicMock(total_tokens=100, prompt_tokens=80, completion_tokens=20)
+            mock_client.chat.completions.create.return_value = mock_response
+            mock_openai.return_value = mock_client
+
+            result = generate_commit_message(
+                staged_files=['file.py'],
+                diff='diff content',
+                branch_name='main',
+                config=config,
+            )
+
+            assert result == 'feat: add feature'
+
+    def test_with_base_url(self):
+        config = Config(
+            openai_api_key='test-key',
+            base_url='https://custom.api.com/v1',
+            model='gpt-4o-mini',
+        )
+
+        with patch('gcommit.llm.OpenAI') as mock_openai:
+            mock_client = MagicMock()
+            mock_response = MagicMock()
+            mock_response.choices = [MagicMock()]
+            mock_response.choices[0].message.content = 'feat: add feature'
+            mock_response.usage = MagicMock(total_tokens=100, prompt_tokens=80, completion_tokens=20)
+            mock_client.chat.completions.create.return_value = mock_response
+            mock_openai.return_value = mock_client
+
+            generate_commit_message(
+                staged_files=['file.py'],
+                diff='diff content',
+                branch_name='main',
+                config=config,
+            )
+
+            mock_openai.assert_called_once_with(api_key='test-key', base_url='https://custom.api.com/v1')

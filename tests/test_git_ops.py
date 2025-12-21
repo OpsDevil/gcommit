@@ -10,7 +10,9 @@ from gcommit.git_ops import (
     check_git_repo,
     get_current_branch,
     get_diff,
+    get_git_changes,
     get_staged_files,
+    make_commit,
 )
 
 
@@ -107,3 +109,108 @@ class TestGitChanges:
         assert changes.staged_files == ['file1.py', 'file2.py']
         assert changes.diff == 'diff content'
         assert changes.branch == 'main'
+
+
+class TestGetGitChanges:
+    """Test get_git_changes function"""
+
+    def test_success(self, mocker):
+        mocker.patch('gcommit.git_ops.check_git_repo', return_value=True)
+        mocker.patch('gcommit.git_ops.get_staged_files', return_value=['file1.py'])
+        mocker.patch('gcommit.git_ops.get_diff', return_value='diff content')
+        mocker.patch('gcommit.git_ops.get_current_branch', return_value='main')
+
+        changes = get_git_changes()
+        assert changes.staged_files == ['file1.py']
+        assert changes.diff == 'diff content'
+        assert changes.branch == 'main'
+
+    def test_not_git_repo_exits(self, mocker):
+        mocker.patch('gcommit.git_ops.check_git_repo', return_value=False)
+
+        with pytest.raises(SystemExit) as exc_info:
+            get_git_changes()
+        assert exc_info.value.code == 1
+
+    def test_no_staged_files_exits(self, mocker):
+        mocker.patch('gcommit.git_ops.check_git_repo', return_value=True)
+        mocker.patch('gcommit.git_ops.get_staged_files', return_value=[])
+
+        with pytest.raises(SystemExit) as exc_info:
+            get_git_changes()
+        assert exc_info.value.code == 1
+
+
+class TestMakeCommit:
+    """Test make_commit function"""
+
+    def test_success(self, mocker):
+        mock_run = mocker.patch('gcommit.git_ops.subprocess.run')
+        mock_run.return_value = MagicMock(returncode=0)
+
+        make_commit('test commit message')
+        mock_run.assert_called_once_with(
+            ['git', 'commit', '-m', 'test commit message'],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+    def test_called_process_error_exits(self, mocker):
+        mock_run = mocker.patch('gcommit.git_ops.subprocess.run')
+        mock_run.side_effect = subprocess.CalledProcessError(1, 'git')
+
+        with pytest.raises(SystemExit) as exc_info:
+            make_commit('test')
+        assert exc_info.value.code == 1
+
+    def test_generic_error_exits(self, mocker):
+        mock_run = mocker.patch('gcommit.git_ops.subprocess.run')
+        mock_run.side_effect = Exception('Unknown error')
+
+        with pytest.raises(SystemExit) as exc_info:
+            make_commit('test')
+        assert exc_info.value.code == 1
+
+
+class TestCheckGitRepoErrors:
+    """Test check_git_repo error handling"""
+
+    def test_exception_returns_false(self, mocker):
+        mock_run = mocker.patch('gcommit.git_ops.subprocess.run')
+        mock_run.side_effect = Exception('Git not found')
+
+        result = check_git_repo()
+        assert result is False
+
+
+class TestGetDiffErrors:
+    """Test get_diff error handling"""
+
+    def test_called_process_error_exits(self, mocker):
+        mock_run = mocker.patch('gcommit.git_ops.subprocess.run')
+        mock_run.side_effect = subprocess.CalledProcessError(1, 'git')
+
+        with pytest.raises(SystemExit) as exc_info:
+            get_diff()
+        assert exc_info.value.code == 1
+
+    def test_generic_error_exits(self, mocker):
+        mock_run = mocker.patch('gcommit.git_ops.subprocess.run')
+        mock_run.side_effect = Exception('Unknown error')
+
+        with pytest.raises(SystemExit) as exc_info:
+            get_diff()
+        assert exc_info.value.code == 1
+
+
+class TestGetStagedFilesErrors:
+    """Test get_staged_files generic error handling"""
+
+    def test_generic_error_exits(self, mocker):
+        mock_run = mocker.patch('gcommit.git_ops.subprocess.run')
+        mock_run.side_effect = Exception('Unknown error')
+
+        with pytest.raises(SystemExit) as exc_info:
+            get_staged_files()
+        assert exc_info.value.code == 1
