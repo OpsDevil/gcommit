@@ -65,13 +65,19 @@ def _interactive_confirm(message: str) -> tuple[str | None, bool]:
     Returns:
         Tuple of (final_message, is_cancelled). If cancelled, first element is None.
     """
-    choice = input('\n[y]es / [n]o / [e]dit: ').strip().lower()
+    typer.secho('[y]', fg=typer.colors.GREEN, bold=True, nl=False)
+    typer.echo('es / ', nl=False)
+    typer.secho('[n]', fg=typer.colors.RED, bold=True, nl=False)
+    typer.echo('o / ', nl=False)
+    typer.secho('[e]', fg=typer.colors.BLUE, bold=True, nl=False)
+    typer.echo('dit: ', nl=False)
+    choice = input().strip().lower()
     if choice in ('y', 'yes'):
         return message, False
     if choice in ('n', 'no'):
         return None, True
     if choice in ('e', 'edit'):
-        typer.echo('Opening editor...')
+        typer.secho('📄 Opening editor...', fg=typer.colors.CYAN)
         edited = _edit_in_editor(message)
         if edited:
             return edited, False
@@ -102,7 +108,7 @@ def main(
         typer.secho(f'Error loading config: {e}', fg=typer.colors.RED)
         sys.exit(1)
 
-    typer.echo('Analyzing changes...')
+    typer.secho('🔍 Analyzing changes...', fg=typer.colors.CYAN)
     changes = get_git_changes()
     if verbose:
         typer.echo(f'[DEBUG] Found {len(changes.staged_files)} staged files')
@@ -114,7 +120,10 @@ def main(
     if not generated_message.strip():
         typer.secho('Generated empty message.', fg=typer.colors.RED)
         sys.exit(1)
-    typer.echo(f'\nProposed commit message:\n{generated_message}\n')
+    typer.secho('\n📝 Proposed commit message:', fg=typer.colors.YELLOW, bold=True)
+    for line in generated_message.split('\n'):
+        typer.echo(f'   {line}')
+    typer.echo()
 
     final_message: str | None = None
     if auto:
@@ -122,20 +131,20 @@ def main(
     elif edit:
         edited_message = _edit_in_editor(generated_message)
         if not edited_message:
-            typer.secho('Commit cancelled (empty message).', fg=typer.colors.RED)
+            typer.secho('✗ Commit cancelled (empty message).', fg=typer.colors.RED)
             sys.exit(1)
         final_message = edited_message
     else:
         final_message, is_user_cancelled = _interactive_confirm(generated_message)
         if not final_message:
             if is_user_cancelled:
-                typer.secho('Commit cancelled.', fg=typer.colors.RED)
+                typer.secho('✗ Commit cancelled.', fg=typer.colors.RED)
             else:
-                typer.secho('Commit cancelled (empty message).', fg=typer.colors.RED)
+                typer.secho('✗ Commit cancelled (empty message).', fg=typer.colors.RED)
             sys.exit(1)
 
     make_commit(final_message)
-    typer.secho('Committed successfully', fg=typer.colors.GREEN)
+    typer.secho('✓ Committed successfully', fg=typer.colors.GREEN, bold=True)
 
 
 if __name__ == '__main__':
