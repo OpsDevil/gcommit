@@ -1,6 +1,6 @@
 # 🚀 gcommit
 
-[![CI](https://img.shields.io/github/actions/workflow/status/OpsDevil/gcommit/ci.yml?branch=main&logo=github&label=CI)](https://github.com/OpsDevil/gcommit/actions/workflows/ci.yml) [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff) [![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen)](https://opensource.org/licenses/MIT) [![Homebrew](https://img.shields.io/badge/Homebrew-tap-brightgreen?logo=homebrew&logoColor=white)](https://github.com/OpsDevil/homebrew-tap)
+[![CI](https://img.shields.io/github/actions/workflow/status/OpsDevil/gcommit/ci.yml?branch=main&logo=github&label=CI)](https://github.com/OpsDevil/gcommit/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen)](https://opensource.org/licenses/MIT) [![Homebrew](https://img.shields.io/badge/Homebrew-tap-brightgreen?logo=homebrew&logoColor=white)](https://github.com/OpsDevil/homebrew-tap)
 
 **Stop wasting time writing commit messages. Let AI do it for you.**
 
